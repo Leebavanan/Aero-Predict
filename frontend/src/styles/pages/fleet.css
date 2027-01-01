@@ -1,0 +1,287 @@
+/* ==========================================================================
+   Engines registry page
+   ========================================================================== */
+
+.registry-panel {
+  border-radius: 28px;
+}
+
+.registry-intro {
+  padding: 22px 24px 0;
+}
+
+.registry-intro .explain {
+  margin-bottom: 0;
+}
+
+.registry-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 14px 24px 16px;
+}
+
+.registry-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 240px;
+  max-width: 330px;
+  height: 38px;
+  padding: 0 8px 0 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition: border-color var(--speed-fast), box-shadow var(--speed-fast), background var(--speed-fast);
+}
+
+.registry-search:focus-within {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(31, 120, 240, 0.42);
+  box-shadow: var(--ring);
+}
+
+.registry-search-icon {
+  flex-shrink: 0;
+  color: var(--ink-faint);
+}
+
+.registry-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-strong);
+  font-size: 12.3px;
+  font-weight: 550;
+  outline: none;
+}
+
+.registry-search input::placeholder {
+  color: var(--ink-faint);
+}
+
+.chip-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: background var(--speed-fast), color var(--speed-fast), box-shadow var(--speed-fast), border-color var(--speed-fast);
+}
+
+.filter-chip:hover {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink-strong);
+}
+
+.filter-chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.filter-chip b {
+  color: var(--ink-strong);
+  font-size: 11.2px;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-chip.is-active {
+  background: linear-gradient(160deg, #3d8df8, #1f78f0 58%, #1463d6);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #fff;
+  box-shadow:
+    0 9px 18px -10px rgba(22, 102, 224, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.filter-chip.is-active b {
+  color: #fff;
+}
+
+.filter-chip.is-active i {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
+.registry-sort {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+
+.registry-sort .select {
+  width: auto;
+  min-width: 176px;
+}
+
+.registry-table-wrap {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.registry-table {
+  min-width: 760px;
+}
+
+.registry-table tbody td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.registry-table .engine-cell-link {
+  max-width: 320px;
+}
+
+.registry-table .engine-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: block;
+}
+
+.registry-table .num-stack .micro-bar {
+  width: 72px;
+}
+
+.registry-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 15px 24px 17px;
+}
+
+.registry-count {
+  color: var(--ink-faint);
+  font-size: 11.8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.registry-count .refresh-note {
+  display: inline;
+  margin-top: 0;
+  color: var(--accent-ink);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  color: var(--ink-soft);
+  font-size: 11.6px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: background var(--speed-fast), color var(--speed-fast), border-color var(--speed-fast), transform var(--speed-fast);
+}
+
+.page-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink-strong);
+}
+
+.page-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.page-btn.is-active {
+  background: linear-gradient(180deg, #4696fc, #1f78f0 60%, #1463d6);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+  box-shadow: 0 8px 16px -9px rgba(22, 102, 224, 0.8);
+}
+
+.page-btn:disabled {
+  opacity: 0.42;
+}
+
+.page-number {
+  padding: 0 6px;
+}
+
+.registry-panel .inline-error {
+  margin: 0 24px 14px;
+}
+
+@media (max-width: 1023px) {
+  .registry-sort {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .registry-intro {
+    padding: 17px 16px 0;
+  }
+
+  .registry-toolbar {
+    padding: 12px 16px 14px;
+  }
+
+  .registry-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .registry-sort {
+    width: 100%;
+  }
+
+  .registry-sort .select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .registry-foot {
+    padding: 13px 16px 15px;
+  }
+
+  .pagination {
+    width: 100%;
+  }
+
+  .registry-panel .inline-error {
+    margin: 0 16px 12px;
+  }
+}

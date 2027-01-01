@@ -1,0 +1,12 @@
+/* ==========================================================================
+   AeroPredict AI — page layout styles (aggregated)
+   ========================================================================== */
+@import "./pages/shared.css";
+@import "./pages/overview.css";
+@import "./pages/fleet.css";
+@import "./pages/engine.css";
+@import "./pages/maintenance.css";
+@import "./pages/scenario.css";
+@import "./pages/twin.css";
+@import "./pages/model.css";
+@import "./pages/notfound.css";

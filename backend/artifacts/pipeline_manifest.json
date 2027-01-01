@@ -1,0 +1,47 @@
+{
+  "model_version": "aeropredict-xgb-1.0.0",
+  "pipeline_version": "1.0.0",
+  "generated_at": "2026-12-31T12:52:34+00:00",
+  "raw_dir": "C:\\Users\\leeba\\Videos\\New folder\\aero predict\\backend\\data\\raw",
+  "artifact_dir": "C:\\Users\\leeba\\Videos\\New folder\\aero predict\\backend\\artifacts",
+  "engine_count": 100,
+  "engine_files": 100,
+  "candidate_models": [
+    "Ridge",
+    "ExtraTrees",
+    "HistGradientBoosting",
+    "XGBoost"
+  ],
+  "test_metrics_uncapped": {
+    "rmse": 18.84,
+    "mae": 13.77,
+    "r2": 0.7944,
+    "nasa": 916.3,
+    "bias": 3.19
+  },
+  "test_metrics_capped": {
+    "rmse": 17.81,
+    "mae": 12.7,
+    "r2": 0.8025,
+    "nasa": 879.6,
+    "bias": 4.26
+  },
+  "interval_coverage_capped": 81.0,
+  "artifacts": {
+    "model_bundle": "model_bundle.joblib",
+    "fleet": "fleet.json",
+    "model_insights": "model_insights.json",
+    "engines_dir": "engines",
+    "raw_windows": "raw_windows.json",
+    "twin_profiles": "twin_profiles.json"
+  },
+  "file_bytes": {
+    "model_bundle.joblib": 1541798,
+    "fleet.json": 120465,
+    "model_insights.json": 34624,
+    "raw_windows.json": 454480,
+    "twin_profiles.json": 14185,
+    "engines_total": 2528304
+  },
+  "elapsed_seconds": 45.0
+}

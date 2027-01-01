@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Frontend build output (rebuild with `npm run build`; start.ps1 builds it if missing)
+frontend/dist/
+
+# Local environment, logs and editor files
+.env
+.env.*
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Note: backend/artifacts/ and backend/data/raw/ are intentionally kept in the
+# working tree so the app can start without retraining.
