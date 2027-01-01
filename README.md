@@ -15,6 +15,18 @@ The interface uses an Apple-inspired **liquid-glass** design: a cool light canva
 
 ---
 
+## Screenshots
+
+![AeroPredict AI overview — fleet pulse, KPI cards and the engines that need attention first](docs/screenshot-overview.jpg)
+
+| Digital twin — 3D cutaway with the critical-point pin | What-if lab — original vs adjusted prediction |
+| :---: | :---: |
+| ![Digital twin — 3D engine cutaway with the critical-point pin](docs/screenshot-digital-twin.jpg) | ![What-if lab — baseline vs adjusted comparison for AP-034](docs/screenshot-what-if.jpg) |
+
+Captured from the live deployment at [aero-predict-rosy.vercel.app](https://aero-predict-rosy.vercel.app). The engine shown in the 3D view (AP-520) is a fictional, illustrative architecture assigned on the frontend; see the caveat above.
+
+---
+
 ## What it does
 
 | Capability | How it works |
@@ -58,6 +70,20 @@ Global engine search (press `/`) and an alerts popover ("Needs action" / "All al
 - Evidence levels gate at 30 and 52: below 30 the panel says "No clear weak spot yet" rather than forcing a pick; 30–51 is "moderate" and 52+ is "strong".
 - Fault injection (for example a compressor distress shock) changes the simulated readings and can change the highlighted component, pin, evidence score and ranking, so the test is a way to see how the model reacts to changed readings.
 - **Caveat shown in the UI and repeated here:** the cutaway colours and pin show where the model's clues point in this simulation. They are an illustration, not a physical diagnosis, defect location, or airworthiness evidence.
+
+---
+
+## Architecture
+
+![AeroPredict AI architecture — offline training pipeline, precomputed artifacts, Vercel Services for the Vite frontend and FastAPI backend, and the local development path](docs/architecture.svg)
+
+- **Build and train (offline):** the NASA C-MAPSS FD001 files in `backend/data/raw/` feed `backend/scripts/train.py` (`app/pipeline.py`), which writes the model bundle and JSON artifacts into `backend/artifacts/`. The artifacts are committed to the repository, so runtime never trains a model.
+- **Runtime on Vercel:** one project exposes two [Vercel Services](https://vercel.com/docs/services) defined in [`vercel.json`](vercel.json):
+  - **`frontend`** (`frontend/`): Vite + React single-page app, including the Three.js cutaway, served as static assets with an SPA rewrite to `index.html`.
+  - **`backend`** (`backend/`): FastAPI (`app.main:app`) running as a Python Function on Python 3.14 with `xgboost-cpu`; the committed `backend/artifacts/` are bundled read-only into the function and loaded lazily on cold start.
+  - Top-level rewrites send `/api` and `/api/*` to the backend (original paths preserved) and every other path to the frontend. The browser calls the API on the same origin.
+- **Local development:** `start.ps1` / `start.bat` starts `uvicorn` on `127.0.0.1:8000`, with FastAPI serving both `/api/*` and the built UI from `frontend/dist/`. For UI work, the Vite dev server on `127.0.0.1:5173` proxies `/api` to port 8000.
+- See [Live deployment (Vercel)](#live-deployment-vercel) for hosted URLs, cold-start behavior and redeploy steps.
 
 ---
 
