@@ -2,6 +2,9 @@
 
 **Aircraft engine health intelligence — decision support for predictive maintenance.**
 
+> ### ▶ Live demo: [aero-predict-rosy.vercel.app](https://aero-predict-rosy.vercel.app)
+> Frontend and API are deployed together on Vercel — open the link and try every screen, including the 3D digital twin. Hosted API docs: [aero-predict-rosy.vercel.app/api/docs](https://aero-predict-rosy.vercel.app/api/docs).
+
 AeroPredict AI is an end-to-end predictive-maintenance workbench built on the **NASA C-MAPSS FD001** turbofan degradation dataset. It estimates Remaining Useful Life (RUL), flags abnormal sensor patterns, explains what moved each prediction, ranks a maintenance queue, and lets you probe "what-if" sensor shifts and cycle-by-cycle degradation in a data-driven digital-twin simulator.
 
 The interface uses an Apple-inspired **liquid-glass** design: a cool light canvas, frosted translucent panels, large radii, airy spacing and plain-language labels (for example "cycles left", "unusual readings" and "what this shows" explainers) so non-specialists can read every screen without knowing model jargon. Technical depth stays available in expandable details and the "How it works" page.
@@ -110,7 +113,27 @@ npm run dev
 | `http://127.0.0.1:8000/api/health` | Service and artifact readiness |
 | `http://127.0.0.1:5173/` | Frontend dev server (when running `npm run dev`) |
 
-> **Requirements:** Python 3.11+ (developed on 3.14) with the packages in `backend/requirements.txt`, and Node.js 20+ for building the frontend. The pinned versions in `requirements.txt` were resolved on Python 3.14.
+> **Requirements:** Python 3.11+ (developed on 3.14) with the packages in `backend/requirements.txt`, and Node.js 20+ for building the frontend. The pinned versions in `requirements.txt` were resolved on Python 3.14. `requirements.txt` installs `xgboost-cpu`, the CPU-only distribution that provides the same `xgboost` module (used so the serverless bundle stays compact); it was verified to produce identical API payloads to the CUDA-enabled wheel.
+
+### Live deployment (Vercel)
+
+The public deployment runs both tiers from one Vercel project using [Vercel Services](https://vercel.com/docs/services), configured in the root [`vercel.json`](vercel.json):
+
+| Service | Root | Runtime | Notes |
+| --- | --- | --- | --- |
+| `frontend` | `frontend/` | Vite static build | SPA rewrite so deep links such as `/engines/AP-034` and `/twin?engine=AP-004` resolve to `index.html`. |
+| `backend` | `backend/` | FastAPI Python Function (`app.main:app`) | Python 3.14 (`backend/.python-version`) with the pinned `requirements.txt`. The precomputed `backend/artifacts/` are bundled into the function; no training runs on Vercel. |
+
+- **Routing:** top-level rewrites send `/api` and `/api/*` to the `backend` service (the original path is preserved, so FastAPI's `/api/...` routes work unchanged), and every other path to `frontend`. The browser calls the API with same-origin relative URLs, so production needs no CORS configuration (local development keeps CORS restricted to `localhost`/`127.0.0.1`).
+- **Requests:** cold requests wait for the Python runtime and model bundle to load (roughly 1–8 seconds observed after idle time); warm API requests are typically around a second. Long-running simulations and what-if runs are bounded by the request timeout and complete well within it.
+- **Redeploying:** the Vercel project is connected to this GitHub repository, so pushing to `main` triggers a production deployment. With the Vercel CLI logged in, `npx vercel@latest --prod` from the repository root does the same.
+
+| Hosted URL | Purpose |
+| --- | --- |
+| `https://aero-predict-rosy.vercel.app/` | Live web console (frontend + API) |
+| `https://aero-predict-rosy.vercel.app/api/docs` | Interactive OpenAPI documentation |
+| `https://aero-predict-rosy.vercel.app/api/health` | Service and artifact readiness |
+| `https://aero-predict-rosy.vercel.app/api/overview` | Fleet snapshot JSON |
 
 ---
 
@@ -119,7 +142,9 @@ npm run dev
 ```
 aero predict/
 ├── start.ps1 / start.bat          One-step launcher
+├── vercel.json                    Vercel Services config (frontend + backend + rewrites)
 ├── backend/
+│   ├── .python-version            Python 3.14 for the Vercel Function
 │   ├── app/
 │   │   ├── main.py                FastAPI app, routes, SPA fallback
 │   │   ├── service.py             Loads artifacts, builds API payloads
@@ -250,7 +275,7 @@ ExtraTrees was marginally lower on test RMSE (18.74 vs 18.84), but XGBoost had t
 
 ## API reference
 
-Base URL: `http://127.0.0.1:8000/api` · Interactive docs at `/api/docs`.
+Base URL: `http://127.0.0.1:8000/api` locally · `https://aero-predict-rosy.vercel.app/api` live · Interactive docs at `/api/docs`.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
@@ -264,7 +289,7 @@ Base URL: `http://127.0.0.1:8000/api` · Interactive docs at `/api/docs`.
 | GET | `/twin/options` | Twin limits, fault library, thresholds and profile metadata. |
 | POST | `/twin/run` | Body `{ engine_id, horizon_cycles, degradation_rate, noise_scale, injection: { fault, at_cycle, severity } \| null }`. |
 
-Errors: `404` for unknown engines/routes, `422` for invalid query/body values, `503` when artifacts are unavailable. CORS is restricted to `localhost`/`127.0.0.1` origins.
+Errors: `404` for unknown engines/routes, `422` for invalid query/body values, `503` when artifacts are unavailable. Local development allows only `localhost`/`127.0.0.1` origins; on Vercel the console and API share one origin through the rewrites in `vercel.json`.
 
 ---
 
@@ -306,6 +331,11 @@ On memory-constrained Windows machines use `$env:NODE_OPTIONS='--max-old-space-s
 - **Visual review:** desktop and mobile screenshots reviewed for all routes, the 3D stage and the what-if comparison on a phone; the live captures in `docs/live-engine-view.png` and `docs/live-engine-stage.png` show the default AP-004 twin (AP-520).
 
 Note: a known WebGL/OrbitControls pitfall was fixed during verification — the controls' `change` event must paint directly rather than call `controls.update()` again, which otherwise recursed until the stack overflowed.
+
+**Live Vercel deployment verification (against `https://aero-predict-rosy.vercel.app`):**
+
+- **HTTP smoke:** `/`, deep links `/engines/AP-034` and `/twin?engine=AP-004` (SPA fallback), `/api/health`, `/api/overview`, `/api/engines/AP-034`, `/api/maintenance`, `/api/model`, `/api/twin/options`, `/api/docs` and `/api/openapi.json` all return `200`. `POST /api/scenario` and `POST /api/twin/run` return live predictions, unknown `/api/...` paths return a JSON `404`, and an invalid scenario body returns `422`.
+- **Headless-Chrome pass — 17/17 checks, 0 console errors, 0 exceptions, 0 failed requests or HTTP ≥ 400 responses:** home, alerts popover and global search to AP-034; hard reload of a deep link; fleet Critical filter (15 engines); maintenance queue; what-if slider rerun (live `POST /api/scenario`); How-it-works technical details; digital twin 60-step run with the WebGL 3D cutaway (AP-520, `WebGL 2.0` context, critical-point pin, five component chips, playback/pause, chip select and restore, Reset view); fault-injection rerun (live `POST /api/twin/run`, shock at step 20 at 2.00× strength); in-app 404; and zero horizontal overflow at 390 px on all eight routes. The 3D stage was also captured in a viewport screenshot to confirm the cutaway paints on the live site.
 
 ---
 
